@@ -2,6 +2,7 @@ package com.example.impostorenda;
 
 /**
  * Implementa o cálculo de impostos para Pessoa Jurídica (regime Lucro Real).
+ * Esta classe fornece a implementação para as etapas do algoritmo definidas na classe Pessoa.
  */
 public class PessoaJuridica extends Pessoa {
     public static final double ALIQUOTA_IRPJ = 0.15;
@@ -21,13 +22,17 @@ public class PessoaJuridica extends Pessoa {
 
     @Override
     protected double calcularIR() {
-        double irParcial = this.lucro * ALIQUOTA_IRPJ;
-        double irExcedente = irParcial - LIMITE_COBRANCA_IR_MENSAL;
+        double irBase = this.lucro * ALIQUOTA_IRPJ;
         double adicional = 0;
-        if (irExcedente > 0) {
-            adicional = irExcedente * ALIQUOTA_ADICIONAL_IR;
+
+        // O adicional é calculado sobre a parcela do lucro que excede 20.000 *por mês*.
+        // Para um cálculo anual, o limite seria 240.000.
+        // Vamos assumir que o lucro informado é mensal para aplicar a regra.
+        if (this.lucro > LIMITE_COBRANCA_IR_MENSAL) {
+            double lucroExcedente = this.lucro - LIMITE_COBRANCA_IR_MENSAL;
+            adicional = lucroExcedente * ALIQUOTA_ADICIONAL_IR;
         }
-        return irParcial + adicional;
+        return irBase + adicional;
     }
 
     @Override
